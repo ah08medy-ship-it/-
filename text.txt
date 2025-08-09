@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<title>لعبة المافيا - توزيع الأدوار المخفية</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+    background: #222;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+  }
+  h1 {
+    margin-bottom: 25px;
+  }
+  label, input, button {
+    font-size: 18px;
+    margin: 10px 5px;
+  }
+  input[type=number] {
+    width: 70px;
+    padding: 6px;
+    border-radius: 6px;
+    border: none;
+    text-align: center;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    background: linear-gradient(45deg, #ff4444, #aa0000);
+    color: white;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: linear-gradient(45deg, #cc3333, #880000);
+  }
+  #playersNames {
+    margin-top: 20px;
+    margin-bottom: 15px;
+  }
+  .player-input {
+    margin: 8px 0;
+    padding: 9px;
+    width: 260px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    text-align: center;
+  }
+  #playersList {
+    margin-top: 30px;
+    max-width: 350px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .player-item {
+    background-color: #333;
+    padding: 18px;
+    margin: 10px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 22px;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  .player-item:hover {
+    background-color: #555;
+  }
+  /* ألوان الأدوار */
+  .maf {
+    background-color: #ff5555 !important;
+    color: #222 !important;
+  }
+  .doc {
+    background-color: #55cc55 !important;
+    color: #222 !important;
+  }
+  .detect {
+    background-color: #5599ff !important;
+    color: #222 !important;
+  }
+  .citizen {
+    background-color: #ffeb3b !important;
+    color: #222 !important;
+  }
+
+  /* صندوق الدور */
+  #roleBox {
+    margin-top: 40px;
+    background: #111;
+    border-radius: 15px;
+    padding: 26px 20px;
+    width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 26px;
+    font-weight: bold;
+    color: white;
+    display: none;
+    user-select: none;
+  }
+
+  #closeBtn {
+    margin-top: 22px;
+    cursor: pointer;
+    padding: 10px 22px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    background: #444;
+    color: white;
+    transition: background 0.3s ease;
+  }
+  #closeBtn:hover {
+    background: #666;
+  }
+
+  @media (max-width: 400px) {
+    .player-input {
+      width: 90%;
+    }
+    #roleBox {
+      width: 90%;
+      font-size: 22px;
+      padding: 20px;
+    }
+    .player-item {
+      font-size: 18px;
+      padding: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>لعبة المافيا - دورك مخفي</h1>
+
+<label for="playersCount">أدخل عدد اللاعبين (4 أو أكثر):</label><br />
+<input type="number" id="playersCount" min="4" value="6" />
+<br />
+<button onclick="createNameInputs()">أدخل أسماء اللاعبين</button>
+
+<div id="playersNames"></div>
+
+<button id="distributeBtn" onclick="distributeRoles()" style="display:none; margin-top:20px;">وزع الأدوار</button>
+
+<div id="playersList"></div>
+
+<div id="roleBox">
+  <div id="roleText"></div>
+  <button id="closeBtn" onclick="closeRole()">أغلق</button>
+</div>
+
+<script>
+let roles = [];
+let names = [];
+
+function createNameInputs() {
+  const count = parseInt(document.getElementById("playersCount").value);
+  if (isNaN(count) || count < 4) {
+    alert("الرجاء إدخال عدد لاعبين صحيح 4 أو أكثر.");
+    return;
+  }
+
+  const namesDiv = document.getElementById("playersNames");
+  namesDiv.innerHTML = "<h3>أدخل أسماء اللاعبين:</h3>";
+
+  for (let i = 0; i < count; i++) {
+    namesDiv.innerHTML += `<input class="player-input" type="text" id="player${i}" placeholder="اسم اللاعب ${i + 1}" /> <br/>`;
+  }
+  document.getElementById("distributeBtn").style.display = "inline-block";
+  document.getElementById("playersList").innerHTML = "";
+  document.getElementById("roleBox").style.display = "none";
+}
+
+function distributeRoles() {
+  const count = parseInt(document.getElementById("playersCount").value);
+  names = [];
+
+  for (let i = 0; i < count; i++) {
+    const name = document.getElementById(`player${i}`).value.trim();
+    if (!name) {
+      alert(`الرجاء إدخال اسم اللاعب ${i + 1}`);
+      return;
+    }
+    names.push(name);
+  }
+
+  roles = ["مافيا", "دكتور", "محقق"];
+  for(let i = 3; i < count; i++) {
+    roles.push("مواطن");
+  }
+
+  // خلط الأدوار عشوائياً
+  for(let i = roles.length -1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [roles[i], roles[j]] = [roles[j], roles[i]];
+  }
+
+  const listDiv = document.getElementById("playersList");
+  listDiv.innerHTML = "<h2>اضغط على اسمك لمعرفة دورك:</h2>";
+  for(let i = 0; i < count; i++) {
+    listDiv.innerHTML += `<div class="player-item" data-index="${i}">${names[i]}</div>`;
+  }
+
+  document.getElementById("roleBox").style.display = "none";
+
+  const playerItems = document.querySelectorAll('.player-item');
+  playerItems.forEach(item => {
+    item.onclick = () => {
+      const idx = parseInt(item.getAttribute('data-index'));
+      showRole(idx);
+    }
+  });
+}
+
+function showRole(index) {
+  const roleBox = document.getElementById("roleBox");
+  const roleText = document.getElementById("roleText");
+
+  const role = roles[index];
+  const name = names[index];
+
+  let colorClass = "";
+  switch(role) {
+    case "مافيا": colorClass = "maf"; break;
+    case "دكتور": colorClass = "doc"; break;
+    case "محقق": colorClass = "detect"; break;
+    case "مواطن": colorClass = "citizen"; break;
+  }
+
+  roleText.innerHTML = `${name}: <span class="${colorClass}" style="padding:8px 18px; border-radius:10px;">${role}</span>`;
+  roleBox.style.display = "block";
+}
+
+function closeRole() {
+  document.getElementById("roleBox").style.display = "none";
+}
+</script>
+
+</body>
+</html>
